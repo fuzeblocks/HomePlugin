@@ -43,41 +43,35 @@ public class RedisTpaRequestStore implements TpaRequestStore {
     }
 
     @Override
-    public UUID getTargetWithSender(UUID sender) {
-        String targetUuid = jedis.hget(sender.toString(), FIELD_TPA_TARGET);
-        if (targetUuid == null) return null;
+    public Set<UUID> getTargetsWithSender(UUID sender) {
+        String target = jedis.hget(sender.toString(), FIELD_TPA_TARGET);
+        if (target == null) {
+            return Set.of();
+        }
         try {
-            return UUID.fromString(targetUuid);
+            return Set.of(UUID.fromString(target));
         } catch (IllegalArgumentException e) {
-            return null;
+            return Set.of();
         }
     }
 
     @Override
-    public boolean hasIncomingTpa(UUID target) {
+    public Set<UUID> getSendersWithTarget(UUID target) {
         Set<String> keys = jedis.keys("*");
-        for (String key : keys) {
-            String stored = jedis.hget(key, FIELD_TPA_TARGET);
-            if (target.toString().equals(stored)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    @Override
-    public UUID getSenderForTarget(UUID target) {
-        Set<String> keys = jedis.keys("*");
-        for (String key : keys) {
-            String stored = jedis.hget(key, FIELD_TPA_TARGET);
-            if (target.toString().equals(stored)) {
-                try {
-                    return UUID.fromString(key);
-                } catch (IllegalArgumentException ignored) {
-                }
-            }
-        }
-        return null;
+        return keys.stream()
+                .filter(key -> {
+                    String storedTarget = jedis.hget(key, FIELD_TPA_TARGET);
+                    return target.toString().equals(storedTarget);
+                })
+                .map(key -> {
+                    try {
+                        return UUID.fromString(key);
+                    } catch (IllegalArgumentException e) {
+                        return null;
+                    }
+                })
+                .filter(uuid -> uuid != null)
+                .collect(Collectors.toSet());
     }
 
 

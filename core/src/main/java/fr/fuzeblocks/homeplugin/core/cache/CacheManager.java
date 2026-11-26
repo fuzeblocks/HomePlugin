@@ -80,7 +80,7 @@ public class CacheManager {
      * @param sender the sender
      * @param target the target
      */
-    public void addTpaRequest(UUID sender, UUID target) {
+    public void addTpaRequest(Player sender, Player target) {
         tpaRequestStore.addTpaRequest(sender, target);
     }
 
@@ -92,7 +92,7 @@ public class CacheManager {
      * @param target the target
      * @return the boolean
      */
-    public boolean hasTpaRequest(UUID sender, UUID target) {
+    public boolean hasTpaRequest(Player sender, Player target) {
         return tpaRequestStore.hasTpaRequest(sender, target);
     }
 
@@ -102,7 +102,7 @@ public class CacheManager {
      * @param sender the sender
      * @param target the target
      */
-    public void removeTpaRequest(UUID sender, UUID target) {
+    public void removeTpaRequest(Player sender, Player target) {
         tpaRequestStore.removeTpaRequest(sender, target);
     }
 
@@ -110,30 +110,20 @@ public class CacheManager {
      * Gets target with sender.
      *
      * @param sender the sender
-     * @return the target with sender
+     * @return list of targets associated with the sender
      */
-    public UUID getTargetWithSender(UUID sender) {
-        return tpaRequestStore.getTargetWithSender(sender);
+    public Set<UUID> getTargetsWithSender(Player sender) {
+        return tpaRequestStore.getTargetsWithSender(sender);
     }
 
     /**
-     * Has incoming tpa boolean.
+     * Gets senders with target.
      *
      * @param target the target
-     * @return the boolean
+     * @return list of senders associated with the target
      */
-    public boolean hasIncomingTpa(UUID target) {
-        return tpaRequestStore.hasIncomingTpa(target);
-    }
-
-    /**
-     * Gets sender for target.
-     *
-     * @param target the target
-     * @return the sender for target
-     */
-    public UUID getSenderForTarget(UUID target) {
-        return tpaRequestStore.getSenderForTarget(target);
+    public Set<UUID> getSendersWithTarget(Player target) {
+        return tpaRequestStore.getSendersWithTarget(target.getUniqueId());
     }
 
 

@@ -547,32 +547,25 @@ public final class HomePlugin extends JavaPlugin {
             bind("renamehome", new RenameHomeCommand(), new RenameHomeCompleter());
             bind("relocatehome", new RelocateHomeCommand(), new RelocateHomeCompleter());
             bind("listhome", new ListHomeCommand(), null);
-        }
-
-        if (isActivatedFeature("Enable-Spawn")) {
+        } else if (isActivatedFeature("Enable-Spawn")) {
             bind("setspawn", new SetSpawnCommand(), null);
             bind("delspawn", new DeleteSpawnCommand(), null);
             bind("spawn", new SpawnCommand(), null);
-        }
-
-        bind("cache", new CacheCommand(), new CacheCompleter());
-        bind("homeadmin", new HomeAdminCommand(), new HomeAdminCompleter());
-        bind("plugins", new fr.fuzeblocks.homeplugin.other.commands.PluginCommand(), null);
-        bind("lang", new LangCommand(this), new LangTabCompleter(this));
-
-        if (isActivatedFeature("Enable-TPA")) {
+        } else if (isActivatedFeature("Enable-TPA")) {
             bind("tpa", new TPACommand(), new TpaCompleter());
             bind("tpaccept", new TPAAcceptCommand(), new TpAcceptCompleter());
             bind("tpdeny", new TPADenyCommand(), new TpDenyCompleter());
-            bind("back", new BackCommand(), null);
-        }
-
-        if (getConfig().getBoolean(CFG_RTP_ENABLED, false)) {
+        } else if (getConfig().getBoolean(CFG_RTP_ENABLED, false)) {
             bind("rtp", new RTPCommand(), null);
-        }
-
-        if (isActivatedFeature("Enable-Warp")) {
+        } else if (isActivatedFeature("Enable-Warp")) {
             bind("warp", new WarpCommand(), new WarpCompleter());
+        } else if (isActivatedFeature("Enable-Back")) {
+            bind("back", new BackCommand(), null);
+        } else {
+            bind("cache", new CacheCommand(), new CacheCompleter());
+            bind("homeadmin", new HomeAdminCommand(), new HomeAdminCompleter());
+            bind("plugins", new fr.fuzeblocks.homeplugin.other.commands.PluginCommand(), null);
+            bind("lang", new LangCommand(this), new LangTabCompleter(this));
         }
     }
 

@@ -32,4 +32,16 @@ public class TpaRequest {
         this.target = target;
         this.timeoutTask = timeoutTask;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        TpaRequest that = (TpaRequest) obj;
+        return sender.equals(that.sender) && target.equals(that.target);
+    }
 }

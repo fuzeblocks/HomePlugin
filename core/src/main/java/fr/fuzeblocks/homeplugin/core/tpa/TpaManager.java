@@ -12,7 +12,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.HashMap;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -20,7 +20,7 @@ import java.util.UUID;
  */
 public class TpaManager {
 
-    private static final HashMap<UUID, BukkitRunnable> timeoutTasks = new HashMap<>();
+
     private static final int TIMEOUT_SECONDS = HomePlugin.getConfigurationSection()
             .getInt("Config.Tpa.Tpa-duration", 30);
     private static final String TPA = "TpaCommand.";
@@ -139,18 +139,18 @@ public class TpaManager {
     /**
      * Cancels an active TPA request.
      *
-     * @param senderId The UUID of the sender
+     * @param sender The sender of the request
+     * @param target The target of the request
      */
-    public static void cancelRequest(UUID senderId) {
-        if (senderId == null) {
+    public static void cancelRequest(Player sender, Player target) {
+        if (sender == null) {
             return;
         }
 
         CacheManager cacheManager = CacheManager.getInstance();
         if (cacheManager != null) {
-            UUID targetId = cacheManager.getTargetWithSender(senderId);
-            if (targetId != null) {
-                cacheManager.removeTpaRequest(senderId, targetId);
+            if (cacheManager.hasTpaRequest(sender, target)) {
+                cacheManager.removeTpaRequest(sender, target);
             }
         }
 
@@ -160,14 +160,9 @@ public class TpaManager {
         }
     }
 
-    /**
-     * Gets an active TPA request for a target player.
-     *
-     * @param targetId The UUID of the target player
-     * @return The TpaRequest if found, null otherwise
-     */
-    public static TpaRequest getRequest(UUID targetId) {
-        if (targetId == null) {
+
+    public static Set<TpaRequest> getRequests(Player senderID) {
+        if (senderID == null) {
             return null;
         }
 
@@ -194,11 +189,13 @@ public class TpaManager {
     /**
      * Checks if a player has an active request.
      *
-     * @param targetId The UUID of the target player
+     * @param sender The sender player
+     * @param target The target player
      * @return true if there's an active request, false otherwise
      */
-    public static boolean hasRequest(UUID targetId) {
-        if (targetId == null) {
+    public static boolean hasRequest(Player player, Player target) {
+        {
+            if (sender == null || target == null) {
             return false;
         }
 
@@ -207,6 +204,6 @@ public class TpaManager {
             return false;
         }
 
-        return cacheManager.getSenderForTarget(targetId) != null;
+            return cacheManager.hasTpaRequest(sender, target);
     }
 }

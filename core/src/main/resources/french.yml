@@ -227,6 +227,7 @@ TpaCommand:
   Tpa-denied-by-target: "&c%player% a refusé votre demande de téléportation."
   Tpa-request-exists: "&eUne demande de téléportation existe déjà. Veuillez attendre qu'elle expire ou que le joueur l'accepte/décline."
   Tpa-cannot-request-yourself: "&cVous ne pouvez pas vous envoyer une demande de téléportation à vous-même."
+  Tpa-cancel-usage: "&cUtilisation : /tpacancel <joueur>"
 
 Rtp:
   Teleportation-in-progress: "&eTéléportation aléatoire en cours..."
