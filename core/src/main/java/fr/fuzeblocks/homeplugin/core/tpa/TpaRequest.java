@@ -18,7 +18,7 @@ public class TpaRequest {
     /**
      * The Timeout task.
      */
-    public final BukkitRunnable timeoutTask;
+    public BukkitRunnable timeoutTask;
 
     /**
      * Instantiates a new Tpa request.
@@ -27,20 +27,34 @@ public class TpaRequest {
      * @param target      the target
      * @param timeoutTask the timeout task
      */
+    @Deprecated
     public TpaRequest(Player sender, Player target, BukkitRunnable timeoutTask) {
         this.sender = sender;
         this.target = target;
         this.timeoutTask = timeoutTask;
     }
 
+    /**
+     * Instantiates a new Tpa request.
+     *
+     * @param sender the sender
+     * @param target the target
+     */
+    public TpaRequest(Player sender, Player target) {
+        this.sender = sender;
+        this.target = target;
+    }
+
+    public BukkitRunnable getTimeoutTask() {
+        return timeoutTask;
+    }
+
+    public void setTimeoutTask(BukkitRunnable timeoutTask) {
+        this.timeoutTask = timeoutTask;
+    }
+
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
         TpaRequest that = (TpaRequest) obj;
         return sender.equals(that.sender) && target.equals(that.target);
     }

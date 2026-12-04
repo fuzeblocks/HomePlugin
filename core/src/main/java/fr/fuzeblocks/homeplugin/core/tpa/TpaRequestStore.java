@@ -14,7 +14,14 @@ public interface TpaRequestStore {
      * @param sender the sender
      * @param target the target
      */
-    void addTpaRequest(Player sender, Player target);
+    TpaRequest addTpaRequest(Player sender, Player target);
+
+    /**
+     * Add tpa request.
+     *
+     * @param request the request
+     */
+    boolean addTpaRequest(TpaRequest request);
 
 
     /**
@@ -35,6 +42,24 @@ public interface TpaRequestStore {
     void removeTpaRequest(Player sender, Player target);
 
     /**
+     * Remove tpa request.
+     *
+     * @param request the request
+     */
+    void removeTpaRequest(TpaRequest request);
+
+
+    /**
+     * Gets tpa request.
+     *
+     * @param sender the sender
+     * @param target the target
+     * @return the tpa request
+     */
+    TpaRequest getTpaRequest(Player sender, Player target);
+
+
+    /**
      * Gets target with sender.
      *
      * @param sender the sender
@@ -49,11 +74,4 @@ public interface TpaRequestStore {
      * @return list of senders associated with the target
      */
     Set<Player> getSendersWithTarget(Player target);
-
-    /**
-     * Gets all tpa senders.
-     *
-     * @return the all tpa senders
-     */
-    Set<Player> getAllTpaSenders();
 }

@@ -1,16 +1,19 @@
 package fr.fuzeblocks.homeplugin.core.tpa;
 
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import redis.clients.jedis.JedisPooled;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * The type Redis tpa request store.
  */
 public class RedisTpaRequestStore implements TpaRequestStore {
 
+    private static final String KEY_PREFIX = "tpa_request:";
     private static final String FIELD_TPA_TARGET = "tpa_target";
     private final JedisPooled jedis;
 
@@ -23,71 +26,130 @@ public class RedisTpaRequestStore implements TpaRequestStore {
         this.jedis = jedis;
     }
 
+
     @Override
-    public void addTpaRequest(UUID sender, UUID target) {
-        jedis.hset(sender.toString(), FIELD_TPA_TARGET, target.toString());
+    public TpaRequest addTpaRequest(Player sender, Player target) {
+        if (sender == null || target == null || !sender.isOnline() || !target.isOnline()) {
+            return null;
+        }
+
+        TpaRequest request = new TpaRequest(sender, target);
+        return addTpaRequest(request) ? request : null;
     }
 
     @Override
-    public boolean hasTpaRequest(UUID sender, UUID target) {
-        String stored = jedis.hget(sender.toString(), FIELD_TPA_TARGET);
-        return target.toString().equals(stored);
+    public boolean addTpaRequest(TpaRequest request) {
+        if (request == null || request.sender == null || request.target == null) {
+            return false;
+        }
+
+        jedis.hset(getSenderKey(request.sender), FIELD_TPA_TARGET, request.target.getUniqueId().toString());
+        return true;
     }
 
     @Override
-    public void removeTpaRequest(UUID sender, UUID target) {
-        String stored = jedis.hget(sender.toString(), FIELD_TPA_TARGET);
-        if (target.toString().equals(stored)) {
-            jedis.hdel(sender.toString(), FIELD_TPA_TARGET);
+    public boolean hasTpaRequest(Player sender, Player target) {
+        if (sender == null || target == null) {
+            return false;
+        }
+
+        String stored = jedis.hget(getSenderKey(sender), FIELD_TPA_TARGET);
+        return target.getUniqueId().toString().equals(stored);
+    }
+
+    @Override
+    public void removeTpaRequest(Player sender, Player target) {
+        if (sender == null || target == null) {
+            return;
+        }
+
+        if (hasTpaRequest(sender, target)) {
+            jedis.hdel(getSenderKey(sender), FIELD_TPA_TARGET);
         }
     }
 
     @Override
-    public Set<UUID> getTargetsWithSender(UUID sender) {
-        String target = jedis.hget(sender.toString(), FIELD_TPA_TARGET);
+    public void removeTpaRequest(TpaRequest request) {
+        if (request == null) {
+            return;
+        }
+
+        removeTpaRequest(request.sender, request.target);
+    }
+
+    @Override
+    public TpaRequest getTpaRequest(Player sender, Player target) {
+        if (!hasTpaRequest(sender, target)) {
+            return null;
+        }
+
+        return new TpaRequest(sender, target);
+    }
+
+    @Override
+    public Set<Player> getTargetsWithSender(Player sender) {
+        if (sender == null) {
+            return Set.of();
+        }
+
+        String storedTarget = jedis.hget(getSenderKey(sender), FIELD_TPA_TARGET);
+        UUID targetUuid = parseUuid(storedTarget);
+        if (targetUuid == null) {
+            return Set.of();
+        }
+
+        Player targetPlayer = Bukkit.getPlayer(targetUuid);
+        return targetPlayer == null ? Set.of() : Set.of(targetPlayer);
+    }
+
+    @Override
+    public Set<Player> getSendersWithTarget(Player target) {
         if (target == null) {
             return Set.of();
         }
-        try {
-            return Set.of(UUID.fromString(target));
-        } catch (IllegalArgumentException e) {
+
+        Set<String> keys = jedis.keys(KEY_PREFIX + "*");
+        if (keys == null || keys.isEmpty()) {
             return Set.of();
         }
+
+        String targetUuid = target.getUniqueId().toString();
+        Set<Player> senders = new HashSet<>();
+
+        for (String key : keys) {
+            String storedTarget = jedis.hget(key, FIELD_TPA_TARGET);
+            if (!targetUuid.equals(storedTarget)) {
+                continue;
+            }
+
+            String senderUuidRaw = key.substring(KEY_PREFIX.length());
+            UUID senderUuid = parseUuid(senderUuidRaw);
+            if (senderUuid == null) {
+                continue;
+            }
+
+            Player sender = Bukkit.getPlayer(senderUuid);
+            if (sender != null) {
+                senders.add(sender);
+            }
+        }
+
+        return senders;
     }
 
-    @Override
-    public Set<UUID> getSendersWithTarget(UUID target) {
-        Set<String> keys = jedis.keys("*");
-        return keys.stream()
-                .filter(key -> {
-                    String storedTarget = jedis.hget(key, FIELD_TPA_TARGET);
-                    return target.toString().equals(storedTarget);
-                })
-                .map(key -> {
-                    try {
-                        return UUID.fromString(key);
-                    } catch (IllegalArgumentException e) {
-                        return null;
-                    }
-                })
-                .filter(uuid -> uuid != null)
-                .collect(Collectors.toSet());
+    private String getSenderKey(Player sender) {
+        return KEY_PREFIX + sender.getUniqueId();
     }
 
+    private UUID parseUuid(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
 
-    public Set<UUID> getAllTpaSenders() {
-        Set<String> keys = jedis.keys("*");
-        return keys.stream()
-                .map(key -> {
-                    try {
-                        return UUID.fromString(key);
-                    } catch (IllegalArgumentException e) {
-                        return null;
-                    }
-                })
-                .filter(uuid -> uuid != null)
-                .collect(Collectors.toSet());
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException ex) {
+            return null;
+        }
     }
-
-
 }

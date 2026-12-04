@@ -112,7 +112,7 @@ public class CacheManager {
      * @param sender the sender
      * @return list of targets associated with the sender
      */
-    public Set<UUID> getTargetsWithSender(Player sender) {
+    public Set<Player> getTargetsWithSender(Player sender) {
         return tpaRequestStore.getTargetsWithSender(sender);
     }
 
@@ -122,19 +122,10 @@ public class CacheManager {
      * @param target the target
      * @return list of senders associated with the target
      */
-    public Set<UUID> getSendersWithTarget(Player target) {
-        return tpaRequestStore.getSendersWithTarget(target.getUniqueId());
+    public Set<Player> getSendersWithTarget(Player target) {
+        return tpaRequestStore.getSendersWithTarget(target);
     }
 
-
-    /**
-     * Gets all tpa senders.
-     *
-     * @return the all tpa senders
-     */
-    public Set<UUID> getAllTpaSenders() {
-        return tpaRequestStore.getAllTpaSenders();
-    }
 
 
     // --- HOMES ---
