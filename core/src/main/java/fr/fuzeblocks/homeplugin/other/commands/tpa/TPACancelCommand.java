@@ -30,10 +30,11 @@ public class TPACancelCommand implements CommandExecutor {
             return false;
         }
 
-        if (args.length != 1) { // /tpacancel <player>
+        if (args.length != 1) {
             player.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-cancel-usage"));
             return false;
         }
+
         return cancelTpaRequest(player, args[0], languageManager);
     }
 
@@ -45,13 +46,14 @@ public class TPACancelCommand implements CommandExecutor {
                     .replace("%player%", targetName));
             return false;
         }
+
         if (!TpaManager.hasRequest(player, targetPlayer)) {
             player.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-request-not-found")
                     .replace("%player%", targetName));
             return false;
         }
 
-        TpaManager.cancelRequest(player.getUniqueId());
+        TpaManager.cancelRequest(player, targetPlayer);
         return true;
     }
 }

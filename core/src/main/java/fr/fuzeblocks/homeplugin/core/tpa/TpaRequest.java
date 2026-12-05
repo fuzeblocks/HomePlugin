@@ -3,6 +3,8 @@ package fr.fuzeblocks.homeplugin.core.tpa;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.Objects;
+
 /**
  * The type Tpa request.
  */
@@ -45,17 +47,27 @@ public class TpaRequest {
         this.target = target;
     }
 
-    public BukkitRunnable getTimeoutTask() {
-        return timeoutTask;
-    }
-
-    public void setTimeoutTask(BukkitRunnable timeoutTask) {
-        this.timeoutTask = timeoutTask;
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof TpaRequest)) {
+            return false;
+        }
+        TpaRequest that = (TpaRequest) obj;
+        if (sender == null || target == null || that.sender == null || that.target == null) {
+            return false;
+        }
+        return sender.getUniqueId().equals(that.sender.getUniqueId())
+                && target.getUniqueId().equals(that.target.getUniqueId());
     }
 
     @Override
-    public boolean equals(Object obj) {
-        TpaRequest that = (TpaRequest) obj;
-        return sender.equals(that.sender) && target.equals(that.target);
+    public int hashCode() {
+        return Objects.hash(
+                sender != null ? sender.getUniqueId() : null,
+                target != null ? target.getUniqueId() : null
+        );
     }
 }

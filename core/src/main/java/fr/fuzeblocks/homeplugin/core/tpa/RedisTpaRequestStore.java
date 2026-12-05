@@ -13,8 +13,8 @@ import java.util.UUID;
  */
 public class RedisTpaRequestStore implements TpaRequestStore {
 
-    private static final String KEY_PREFIX = "tpa_request:";
-    private static final String FIELD_TPA_TARGET = "tpa_target";
+    private static final String SENDER_KEY_PREFIX = "tpa_request:sender:";
+    private static final String TARGET_KEY_PREFIX = "tpa_request:target:";
     private final JedisPooled jedis;
 
     /**
@@ -25,7 +25,6 @@ public class RedisTpaRequestStore implements TpaRequestStore {
     public RedisTpaRequestStore(JedisPooled jedis) {
         this.jedis = jedis;
     }
-
 
     @Override
     public TpaRequest addTpaRequest(Player sender, Player target) {
@@ -43,8 +42,20 @@ public class RedisTpaRequestStore implements TpaRequestStore {
             return false;
         }
 
-        jedis.hset(getSenderKey(request.sender), FIELD_TPA_TARGET, request.target.getUniqueId().toString());
-        return true;
+        String senderUuid = request.sender.getUniqueId().toString();
+        String targetUuid = request.target.getUniqueId().toString();
+
+        String senderKey = getSenderKey(senderUuid);
+        String targetKey = getTargetKey(targetUuid);
+
+        long added = jedis.sadd(senderKey, targetUuid);
+        jedis.sadd(targetKey, senderUuid);
+
+        long ttlSeconds = TpaManager.getTimeoutSeconds() + 10L;
+        jedis.expire(senderKey, ttlSeconds);
+        jedis.expire(targetKey, ttlSeconds);
+
+        return added > 0;
     }
 
     @Override
@@ -53,8 +64,18 @@ public class RedisTpaRequestStore implements TpaRequestStore {
             return false;
         }
 
-        String stored = jedis.hget(getSenderKey(sender), FIELD_TPA_TARGET);
-        return target.getUniqueId().toString().equals(stored);
+        return jedis.sismember(
+                getSenderKey(sender.getUniqueId().toString()),
+                target.getUniqueId().toString()
+        );
+    }
+
+    @Override
+    public boolean hasTpaRequest(TpaRequest request) {
+        if (request == null) {
+            return false;
+        }
+        return hasTpaRequest(request.sender, request.target);
     }
 
     @Override
@@ -63,9 +84,11 @@ public class RedisTpaRequestStore implements TpaRequestStore {
             return;
         }
 
-        if (hasTpaRequest(sender, target)) {
-            jedis.hdel(getSenderKey(sender), FIELD_TPA_TARGET);
-        }
+        String senderUuid = sender.getUniqueId().toString();
+        String targetUuid = target.getUniqueId().toString();
+
+        jedis.srem(getSenderKey(senderUuid), targetUuid);
+        jedis.srem(getTargetKey(targetUuid), senderUuid);
     }
 
     @Override
@@ -73,7 +96,6 @@ public class RedisTpaRequestStore implements TpaRequestStore {
         if (request == null) {
             return;
         }
-
         removeTpaRequest(request.sender, request.target);
     }
 
@@ -82,7 +104,6 @@ public class RedisTpaRequestStore implements TpaRequestStore {
         if (!hasTpaRequest(sender, target)) {
             return null;
         }
-
         return new TpaRequest(sender, target);
     }
 
@@ -92,14 +113,30 @@ public class RedisTpaRequestStore implements TpaRequestStore {
             return Set.of();
         }
 
-        String storedTarget = jedis.hget(getSenderKey(sender), FIELD_TPA_TARGET);
-        UUID targetUuid = parseUuid(storedTarget);
-        if (targetUuid == null) {
+        String senderUuid = sender.getUniqueId().toString();
+        Set<String> targetUuids = jedis.smembers(getSenderKey(senderUuid));
+        if (targetUuids == null || targetUuids.isEmpty()) {
             return Set.of();
         }
 
-        Player targetPlayer = Bukkit.getPlayer(targetUuid);
-        return targetPlayer == null ? Set.of() : Set.of(targetPlayer);
+        Set<Player> targets = new HashSet<>();
+        for (String rawUuid : targetUuids) {
+            UUID targetUuid = parseUuid(rawUuid);
+            if (targetUuid == null) {
+                jedis.srem(getSenderKey(senderUuid), rawUuid);
+                continue;
+            }
+
+            Player targetPlayer = Bukkit.getPlayer(targetUuid);
+            if (targetPlayer != null && targetPlayer.isOnline()) {
+                targets.add(targetPlayer);
+            } else {
+                jedis.srem(getSenderKey(senderUuid), rawUuid);
+                jedis.srem(getTargetKey(rawUuid), senderUuid);
+            }
+        }
+
+        return targets;
     }
 
     @Override
@@ -108,37 +145,38 @@ public class RedisTpaRequestStore implements TpaRequestStore {
             return Set.of();
         }
 
-        Set<String> keys = jedis.keys(KEY_PREFIX + "*");
-        if (keys == null || keys.isEmpty()) {
+        String targetUuid = target.getUniqueId().toString();
+        Set<String> senderUuids = jedis.smembers(getTargetKey(targetUuid));
+        if (senderUuids == null || senderUuids.isEmpty()) {
             return Set.of();
         }
 
-        String targetUuid = target.getUniqueId().toString();
         Set<Player> senders = new HashSet<>();
-
-        for (String key : keys) {
-            String storedTarget = jedis.hget(key, FIELD_TPA_TARGET);
-            if (!targetUuid.equals(storedTarget)) {
-                continue;
-            }
-
-            String senderUuidRaw = key.substring(KEY_PREFIX.length());
-            UUID senderUuid = parseUuid(senderUuidRaw);
+        for (String rawUuid : senderUuids) {
+            UUID senderUuid = parseUuid(rawUuid);
             if (senderUuid == null) {
+                jedis.srem(getTargetKey(targetUuid), rawUuid);
                 continue;
             }
 
-            Player sender = Bukkit.getPlayer(senderUuid);
-            if (sender != null) {
-                senders.add(sender);
+            Player senderPlayer = Bukkit.getPlayer(senderUuid);
+            if (senderPlayer != null && senderPlayer.isOnline()) {
+                senders.add(senderPlayer);
+            } else {
+                jedis.srem(getTargetKey(targetUuid), rawUuid);
+                jedis.srem(getSenderKey(rawUuid), targetUuid);
             }
         }
 
         return senders;
     }
 
-    private String getSenderKey(Player sender) {
-        return KEY_PREFIX + sender.getUniqueId();
+    private String getSenderKey(String senderUuid) {
+        return SENDER_KEY_PREFIX + senderUuid;
+    }
+
+    private String getTargetKey(String targetUuid) {
+        return TARGET_KEY_PREFIX + targetUuid;
     }
 
     private UUID parseUuid(String value) {

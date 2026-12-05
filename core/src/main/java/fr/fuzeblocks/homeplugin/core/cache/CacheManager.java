@@ -13,6 +13,7 @@ import fr.fuzeblocks.homeplugin.core.spawn.RedisSpawnStore;
 import fr.fuzeblocks.homeplugin.core.spawn.SpawnRequestStore;
 import fr.fuzeblocks.homeplugin.core.tpa.LocalTpaRequestStore;
 import fr.fuzeblocks.homeplugin.core.tpa.RedisTpaRequestStore;
+import fr.fuzeblocks.homeplugin.core.tpa.TpaRequest;
 import fr.fuzeblocks.homeplugin.core.tpa.TpaRequestStore;
 import fr.fuzeblocks.homeplugin.core.warps.LocalWarpStore;
 import fr.fuzeblocks.homeplugin.core.warps.RedisWarpStore;
@@ -79,11 +80,21 @@ public class CacheManager {
      *
      * @param sender the sender
      * @param target the target
+     * @return the added TpaRequest, or null if the request was not added
      */
-    public void addTpaRequest(Player sender, Player target) {
-        tpaRequestStore.addTpaRequest(sender, target);
+    public TpaRequest addTpaRequest(Player sender, Player target) {
+        return tpaRequestStore.addTpaRequest(sender, target);
     }
 
+    /**
+     * Add tpa request.
+     *
+     * @param request the request
+     * @return true if the request was added, false otherwise
+     */
+    public boolean addTpaRequest(TpaRequest request) {
+        return tpaRequestStore.addTpaRequest(request);
+    }
 
     /**
      * Has tpa request boolean.
@@ -97,6 +108,16 @@ public class CacheManager {
     }
 
     /**
+     * Has tpa request boolean.
+     *
+     * @param request the request
+     * @return the boolean
+     */
+    public boolean hasTpaRequest(TpaRequest request) {
+        return tpaRequestStore.hasTpaRequest(request);
+    }
+
+    /**
      * Remove tpa request.
      *
      * @param sender the sender
@@ -104,6 +125,15 @@ public class CacheManager {
      */
     public void removeTpaRequest(Player sender, Player target) {
         tpaRequestStore.removeTpaRequest(sender, target);
+    }
+
+    /**
+     * Remove tpa request.
+     *
+     * @param request the request
+     */
+    public void removeTpaRequest(TpaRequest request) {
+        tpaRequestStore.removeTpaRequest(request);
     }
 
     /**
@@ -124,6 +154,17 @@ public class CacheManager {
      */
     public Set<Player> getSendersWithTarget(Player target) {
         return tpaRequestStore.getSendersWithTarget(target);
+    }
+
+    /**
+     * Gets tpa request.
+     *
+     * @param sender the sender
+     * @param target the target
+     * @return the tpa request
+     */
+    public TpaRequest getTpaRequest(Player sender, Player target) {
+        return tpaRequestStore.getTpaRequest(sender, target);
     }
 
 

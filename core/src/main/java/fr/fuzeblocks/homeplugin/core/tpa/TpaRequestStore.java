@@ -34,6 +34,14 @@ public interface TpaRequestStore {
     boolean hasTpaRequest(Player sender, Player target);
 
     /**
+     * Has tpa request boolean.
+     *
+     * @param request the request
+     * @return the boolean
+     */
+    boolean hasTpaRequest(TpaRequest request);
+
+    /**
      * Remove tpa request.
      *
      * @param sender the sender
@@ -74,4 +82,5 @@ public interface TpaRequestStore {
      * @return list of senders associated with the target
      */
     Set<Player> getSendersWithTarget(Player target);
+
 }
