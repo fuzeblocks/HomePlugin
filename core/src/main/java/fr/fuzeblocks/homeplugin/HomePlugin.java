@@ -122,7 +122,7 @@ public final class HomePlugin extends JavaPlugin {
     }
 
     private static boolean isActivatedFeature(String feature) {
-        return HomePlugin.getConfigurationSection().getBoolean(CFG_FEATURES + feature, false);
+        return HomePlugin.getConfigurationSection().getBoolean(CFG_FEATURES + feature, true);
     }
 
     /**
@@ -547,27 +547,32 @@ public final class HomePlugin extends JavaPlugin {
             bind("renamehome", new RenameHomeCommand(), new RenameHomeCompleter());
             bind("relocatehome", new RelocateHomeCommand(), new RelocateHomeCompleter());
             bind("listhome", new ListHomeCommand(), null);
-        } else if (isActivatedFeature("Enable-Spawn")) {
+        }
+        if (isActivatedFeature("Enable-Spawn")) {
             bind("setspawn", new SetSpawnCommand(), null);
             bind("delspawn", new DeleteSpawnCommand(), null);
             bind("spawn", new SpawnCommand(), null);
-        } else if (isActivatedFeature("Enable-TPA")) {
+        }
+        if (isActivatedFeature("Enable-TPA")) {
             bind("tpa", new TPACommand(), new TpaCompleter());
             bind("tpaccept", new TPAAcceptCommand(), new TpAcceptCompleter());
             bind("tpdeny", new TPADenyCommand(), new TpDenyCompleter());
-        } else if (getConfig().getBoolean(CFG_RTP_ENABLED, false)) {
-            bind("rtp", new RTPCommand(), null);
-        } else if (isActivatedFeature("Enable-Warp")) {
-            bind("warp", new WarpCommand(), new WarpCompleter());
-        } else if (isActivatedFeature("Enable-Back")) {
-            bind("back", new BackCommand(), null);
-        } else {
-            bind("cache", new CacheCommand(), new CacheCompleter());
-            bind("homeadmin", new HomeAdminCommand(), new HomeAdminCompleter());
-            bind("plugins", new fr.fuzeblocks.homeplugin.other.commands.PluginCommand(), null);
-            bind("lang", new LangCommand(this), new LangTabCompleter(this));
         }
-    }
+        if (getConfig().getBoolean(CFG_RTP_ENABLED, false)) {
+            bind("rtp", new RTPCommand(), null);
+        }
+        if (isActivatedFeature("Enable-Warp")) {
+            bind("warp", new WarpCommand(), new WarpCompleter());
+        }
+        if (isActivatedFeature("Enable-Back")) {
+            bind("back", new BackCommand(), null);
+        }
+        bind("cache", new CacheCommand(), new CacheCompleter());
+        bind("homeadmin", new HomeAdminCommand(), new HomeAdminCompleter());
+        bind("plugins", new fr.fuzeblocks.homeplugin.other.commands.PluginCommand(), null);
+        bind("lang", new LangCommand(this), new LangTabCompleter(this));
+        }
+
 
     private void eventRegistration() {
         getLogger().info("Registering events...");

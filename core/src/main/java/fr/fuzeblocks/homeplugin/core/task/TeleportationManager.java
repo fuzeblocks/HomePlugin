@@ -66,6 +66,18 @@ public class TeleportationManager {
     }
 
     /**
+     * Teleport player to TPA.
+     *
+     * @param sender         the sender
+     * @param targetLocation the target location
+     */
+    public static void teleportPlayerToTpa(Player sender, Location targetLocation) {
+        sendTpaTeleportMessage(sender);
+        startTpaTeleportTask(sender, targetLocation);
+    }
+
+
+    /**
      * Starts a home teleport task for the player.
      *
      * @param player   the player
@@ -105,6 +117,21 @@ public class TeleportationManager {
     }
 
     /**
+     * Starts a TPA teleport task for the player.
+     *
+     * @param sender         the sender
+     * @param targetLocation the target location
+     */
+    private static void startTpaTeleportTask(Player sender, Location targetLocation) {
+        TaskManager taskManager = new TaskManager();
+        taskManager.tpaTask(sender, targetLocation);
+        taskManager.startTeleportTask();
+
+        StatusManager.setPlayerStatus(sender, true);
+        TaskSaveUtils.setTaskManagerInstance(sender, taskManager);
+    }
+
+    /**
      * Sends spawn teleport start message to player.
      *
      * @param player the player
@@ -128,5 +155,11 @@ public class TeleportationManager {
     private static void sendWarpTeleportMessage(Player player, String warpName) {
         String message = languageManager.getStringWithColor(LANGUAGE_PREFIX + "Start-of-teleportation-for-warp") + " " + warpName;
         player.sendMessage(message);
+    }
+
+    private static void sendTpaTeleportMessage(Player sender) {
+        String message = languageManager.getStringWithColor(LANGUAGE_PREFIX + "Start-of-teleportation-for-tpa");
+        sender.sendMessage(message);
+        /* TODO: Add a message for the target player, if needed */
     }
 }

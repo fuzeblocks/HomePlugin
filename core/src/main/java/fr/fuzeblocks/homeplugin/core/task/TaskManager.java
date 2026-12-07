@@ -14,6 +14,8 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The type Task manager.
@@ -28,12 +30,12 @@ public class TaskManager extends BukkitRunnable {
     private final ConfigurationSection config = HomePlugin.getConfigurationSection();
     private final LanguageManager languageManager = HomePlugin.getLanguageManager();
 
-    private Task task;
-    private Player player;
-    private BukkitTask teleportTask;
-    private BukkitRunnable titleTask;
-    private String homeName;
-    private Location homeLocation;
+    private @NotNull Task task;
+    private @NotNull Player player;
+    private @NotNull BukkitTask teleportTask;
+    private @NotNull BukkitRunnable titleTask;
+    private @Nullable String homeName;
+    private @NotNull Location objectLocation;
 
     @Override
     public void run() {
@@ -42,9 +44,11 @@ public class TaskManager extends BukkitRunnable {
                 teleportHome();
             } else if (task == Task.SPAWN) {
                 teleportSpawn();
-            } else {
+            } else if (task == Task.WARP) {
                 teleportWarp();
-            }
+            } else if (task == Task.TPA) {
+                teleportTpa();
+            } 
         } finally {
             cleanup();
         }
@@ -54,7 +58,7 @@ public class TaskManager extends BukkitRunnable {
      * Teleports player to their home.
      */
     private void teleportHome() {
-        OnHomeTeleportEvent event = new OnHomeTeleportEvent(player, homeLocation, homeName);
+        OnHomeTeleportEvent event = new OnHomeTeleportEvent(player, objectLocation, homeName);
         Bukkit.getServer().getPluginManager().callEvent(event);
 
         if (event.isCancelled()) {
@@ -65,7 +69,7 @@ public class TaskManager extends BukkitRunnable {
         sendTeleportMessage(LANG_PREFIX + "Teleport-to-home", homeName);
 
         if (shouldPlayParticles()) {
-            player.playEffect(homeLocation, Effect.MOBSPAWNER_FLAMES, 5000);
+            player.playEffect(objectLocation, Effect.MOBSPAWNER_FLAMES, 5000);
         }
     }
 
@@ -87,7 +91,7 @@ public class TaskManager extends BukkitRunnable {
     }
 
     private void teleportWarp() {
-        OnWarpTeleportEvent event = new OnWarpTeleportEvent(player, homeLocation, homeName);
+        OnWarpTeleportEvent event = new OnWarpTeleportEvent(player, objectLocation, homeName);
         Bukkit.getServer().getPluginManager().callEvent(event);
         if (event.isCancelled()) {
             return;
@@ -95,6 +99,11 @@ public class TaskManager extends BukkitRunnable {
         Player target = event.getPlayer();
         target.teleport(event.getLocation());
         sendTeleportMessage(LANG_PREFIX + "Teleport-to-warp", homeName);
+    }
+
+    private void teleportTpa() {
+        player.teleport(objectLocation);
+        sendTeleportMessage(LANG_PREFIX + "Teleport-to-tpa", null); /*TODO: Add a message for the sender and target, if needed*/
     }
 
     /**
@@ -142,7 +151,7 @@ public class TaskManager extends BukkitRunnable {
     public void homeTask(String homeName, Player player, Location location) {
         this.player = player;
         this.homeName = homeName;
-        this.homeLocation = location;
+        this.objectLocation = location;
         this.task = Task.HOME;
     }
 
@@ -166,8 +175,16 @@ public class TaskManager extends BukkitRunnable {
     public void warpTask(String warpName, Player player, Location location) {
         this.player = player;
         this.homeName = warpName;
-        this.homeLocation = location;
+        this.objectLocation = location;
         this.task = Task.WARP;
+    }
+
+
+    public void tpaTask(Player sender, Location targetLocation) {
+        this.player = sender;
+        this.homeName = null; // TPA task does not have a home name
+        this.objectLocation = targetLocation;
+        this.task = Task.TPA;
     }
 
     /**
@@ -290,7 +307,7 @@ public class TaskManager extends BukkitRunnable {
      *
      * @return the home location
      */
-    public Location getHomeLocation() {
-        return homeLocation;
+    public Location getobjectLocation() {
+        return objectLocation;
     }
 }

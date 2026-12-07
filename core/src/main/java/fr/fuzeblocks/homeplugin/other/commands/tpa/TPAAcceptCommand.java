@@ -3,6 +3,7 @@ package fr.fuzeblocks.homeplugin.other.commands.tpa;
 import fr.fuzeblocks.homeplugin.HomePlugin;
 import fr.fuzeblocks.homeplugin.core.event.OnTpaAcceptedEvent;
 import fr.fuzeblocks.homeplugin.core.language.LanguageManager;
+import fr.fuzeblocks.homeplugin.core.task.TeleportationManager;
 import fr.fuzeblocks.homeplugin.core.tpa.TpaManager;
 import fr.fuzeblocks.homeplugin.core.tpa.TpaRequest;
 import org.bukkit.Bukkit;
@@ -91,7 +92,8 @@ public class TPAAcceptCommand implements CommandExecutor {
             return false;
         }
 
-        senderPlayer.teleport(targetLocation);
+        TeleportationManager.teleportPlayerToTpa(senderPlayer, targetLocation);
+
 
         senderPlayer.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-accepted-by-target")
                 .replace("%player%", target.getName()));

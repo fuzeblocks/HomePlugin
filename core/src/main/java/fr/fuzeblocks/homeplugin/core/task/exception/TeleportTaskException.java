@@ -10,4 +10,8 @@ public class TeleportTaskException extends Exception {
     public TeleportTaskException() {
         super("You can't cancel TeleportTask because TeleportTask it's null !");
     }
+
+    public TeleportTaskException(String message) {
+        super(message);
+    }
 }
