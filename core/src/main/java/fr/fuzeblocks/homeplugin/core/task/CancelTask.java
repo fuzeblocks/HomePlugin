@@ -18,7 +18,7 @@ public class CancelTask {
         try {
             if (taskManager != null) {
                 Player player = taskManager.getPlayer();
-                OnTeleportTaskCancelledEvent onTeleportTaskCancelled = new OnTeleportTaskCancelledEvent(player, taskManager.getHomeLocation(), taskManager.getHomeName(), taskManager.getTask());
+                OnTeleportTaskCancelledEvent onTeleportTaskCancelled = new OnTeleportTaskCancelledEvent(player, taskManager.getObjectLocation(), taskManager.getHomeName(), taskManager.getTask());
                 Bukkit.getPluginManager().callEvent(onTeleportTaskCancelled);
                 if (!onTeleportTaskCancelled.isCancelled()) {
                     taskManager.cancelTeleportTask();

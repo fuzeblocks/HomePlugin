@@ -307,7 +307,7 @@ public class TaskManager extends BukkitRunnable {
      *
      * @return the home location
      */
-    public Location getobjectLocation() {
+    public Location getObjectLocation() {
         return objectLocation;
     }
 }
