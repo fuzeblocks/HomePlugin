@@ -3,6 +3,7 @@ package fr.fuzeblocks.homeplugin.core.task;
 import fr.fuzeblocks.homeplugin.HomePlugin;
 import fr.fuzeblocks.homeplugin.core.language.LanguageManager;
 import fr.fuzeblocks.homeplugin.core.status.StatusManager;
+import fr.fuzeblocks.homeplugin.core.tpa.TpaRequest;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -68,12 +69,11 @@ public class TeleportationManager {
     /**
      * Teleport player to TPA.
      *
-     * @param sender         the sender
-     * @param targetLocation the target location
+     * @param request the TPA request
      */
-    public static void teleportPlayerToTpa(Player sender, Location targetLocation) {
-        sendTpaTeleportMessage(sender);
-        startTpaTeleportTask(sender, targetLocation);
+    public static void teleportPlayerToTpa(TpaRequest request) {
+        sendTpaTeleportMessage(request.sender, request.target.getName());
+        startTpaTeleportTask(request.sender, request.target.getLocation());
     }
 
 
@@ -157,9 +157,8 @@ public class TeleportationManager {
         player.sendMessage(message);
     }
 
-    private static void sendTpaTeleportMessage(Player sender) {
-        String message = languageManager.getStringWithColor(LANGUAGE_PREFIX + "Start-of-teleportation-for-tpa");
+    private static void sendTpaTeleportMessage(Player sender, String targetName) {
+        String message = languageManager.getStringWithColor(LANGUAGE_PREFIX + "Start-of-teleportation-for-tpa").replace("%player%", targetName);
         sender.sendMessage(message);
-        /* TODO: Add a message for the target player, if needed */
     }
 }

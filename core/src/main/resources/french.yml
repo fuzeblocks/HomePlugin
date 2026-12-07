@@ -2,6 +2,8 @@ Language:
   Teleportation-in-progress: "&e&lTéléportation dans :"
   Start-of-teleportation: "&6Début de la téléportation vers le home :"
   Start-of-teleportation-for-spawn: "&6Début de la téléportation vers le spawn."
+  Start-of-teleportation-for-warp: "&6Début de la téléportation vers le warp : "
+  Start-of-teleportation-for-tpa: "&6Début de la téléportation vers le joueur %player%."
   Teleport-to-home: "&aVous avez été téléporté à votre home :"
   Teleport-to-spawn: "&aVous avez été téléporté au spawn."
   Teleport-canceled: "&cTéléportation annulée car vous avez bougé."
@@ -16,7 +18,8 @@ Language:
   Player-is-not-OP: "&cVous n'êtes pas OP !"
   Player-is-not-online: "&cLe joueur spécifié n'existe pas ou n'est pas en ligne !"
   Teleport-to-warp: "&aVous avez été téléporté au warp :"
-  Start-of-teleportation-for-warp: "&6Début de la téléportation vers le warp : "
+  Teleport-to-tpa: "&aVous avez été téléporté vers le joueur"
+
 
   Update:
     Update-Plugin: "&a[HomePlugin] Merci de mettre à jour le plugin pour profiter des dernières fonctionnalités et corrections de bugs !"
@@ -228,6 +231,7 @@ TpaCommand:
   Tpa-request-exists: "&eUne demande de téléportation existe déjà. Veuillez attendre qu'elle expire ou que le joueur l'accepte/décline."
   Tpa-cannot-request-yourself: "&cVous ne pouvez pas vous envoyer une demande de téléportation à vous-même."
   Tpa-cancel-usage: "&cUtilisation : /tpacancel <joueur>"
+
 
 Rtp:
   Teleportation-in-progress: "&eTéléportation aléatoire en cours..."

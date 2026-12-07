@@ -103,7 +103,7 @@ public class TaskManager extends BukkitRunnable {
 
     private void teleportTpa() {
         player.teleport(objectLocation);
-        sendTeleportMessage(LANG_PREFIX + "Teleport-to-tpa", null); /*TODO: Add a message for the sender and target, if needed*/
+        sendTeleportMessage(LANG_PREFIX + "Teleport-to-tpa", null);
     }
 
     /**
