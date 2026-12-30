@@ -4,6 +4,7 @@ name: Maven Package and publish
 on:
   release:
     types: [created]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -23,14 +24,18 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           server-id: github
-          settings-path: ${{ github.workspace }}
+          settings-path: ${{ runner.temp }}
 
-      - name: Build and publish to GitHub Packages
-        run: mvn -B deploy -s $GITHUB_WORKSPACE/settings.xml -DskipTests
+      - name: Build jars
+        run: mvn -B package -DskipTests
+
+      - name: Publish to GitHub Packages
+        run: mvn -B -X deploy -s ${{ runner.temp }}/settings.xml -DskipTests
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Attach jars to the GitHub Release
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: |
