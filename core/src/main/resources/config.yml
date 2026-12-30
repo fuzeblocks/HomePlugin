@@ -96,3 +96,4 @@ Config:
     Enable-Spawn: true
     Enable-Home: true
     Enable-Warp: true
+    Enable-Back: true

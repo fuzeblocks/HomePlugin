@@ -8,22 +8,25 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.HashMap;
-import java.util.UUID;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Manager for handling TPA (teleport request) system.
  */
 public class TpaManager {
 
-    private static final HashMap<UUID, BukkitRunnable> timeoutTasks = new HashMap<>();
     private static final int TIMEOUT_SECONDS = HomePlugin.getConfigurationSection()
             .getInt("Config.Tpa.Tpa-duration", 30);
     private static final String TPA = "TpaCommand.";
+    private static final Map<String, BukkitRunnable> TIMEOUT_TASKS = new ConcurrentHashMap<>();
+
+    public static int getTimeoutSeconds() {
+        return TIMEOUT_SECONDS;
+    }
 
     /**
      * Sends a TPA request from sender to target.
@@ -42,12 +45,16 @@ public class TpaManager {
             return false;
         }
 
-        UUID senderId = sender.getUniqueId();
-        UUID targetId = target.getUniqueId();
         LanguageManager languageManager = HomePlugin.getLanguageManager();
 
-        if (cacheManager.getTargetWithSender(senderId) != null) {
-            sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-request-exists"));
+        if (cacheManager.hasTpaRequest(sender, target)) {
+            sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-already-sent")
+                    .replace("%player%", target.getName()));
+            return false;
+        }
+
+        TpaRequest tpaRequest = new TpaRequest(sender, target);
+        if (!cacheManager.addTpaRequest(tpaRequest)) {
             return false;
         }
 
@@ -55,10 +62,7 @@ public class TpaManager {
                 .replace("%player%", target.getName()));
 
         sendRequestNotification(sender, target, languageManager);
-
-        cacheManager.addTpaRequest(senderId, targetId);
-
-        startTimeoutTask(sender, target, senderId, targetId, cacheManager, languageManager);
+        startTimeoutTask(tpaRequest, cacheManager, languageManager);
 
         return true;
     }
@@ -95,16 +99,13 @@ public class TpaManager {
     /**
      * Starts the timeout task for a TPA request.
      *
-     * @param sender          The sender of the request
-     * @param target          The receiver of the request
-     * @param senderId        The sender's UUID
-     * @param targetId        The target's UUID
+     * @param tpaRequest      The TPA request
      * @param cacheManager    The cache manager instance
      * @param languageManager The language manager instance
      */
-    private static void startTimeoutTask(Player sender, Player target, UUID senderId, UUID targetId,
-                                         CacheManager cacheManager, LanguageManager languageManager) {
-        BukkitRunnable existingTask = timeoutTasks.get(senderId);
+    private static void startTimeoutTask(TpaRequest tpaRequest, CacheManager cacheManager, LanguageManager languageManager) {
+        String key = getTaskKey(tpaRequest.sender, tpaRequest.target);
+        BukkitRunnable existingTask = TIMEOUT_TASKS.remove(key);
         if (existingTask != null) {
             existingTask.cancel();
         }
@@ -112,20 +113,20 @@ public class TpaManager {
         BukkitRunnable timeoutTask = new BukkitRunnable() {
             @Override
             public void run() {
-                if (cacheManager.hasTpaRequest(senderId, targetId)) {
-                    cacheManager.removeTpaRequest(senderId, targetId);
+                TIMEOUT_TASKS.remove(key);
+                if (cacheManager.hasTpaRequest(tpaRequest.sender, tpaRequest.target)) {
+                    cacheManager.removeTpaRequest(tpaRequest);
 
-                    if (sender.isOnline()) {
-                        sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-request-expired"));
+                    if (tpaRequest.sender.isOnline()) {
+                        tpaRequest.sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-request-expired"));
                     }
 
-                    if (target.isOnline()) {
-                        target.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-request-expired-target")
-                                .replace("%player%", sender.getName()));
+                    if (tpaRequest.target.isOnline()) {
+                        tpaRequest.target.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-request-expired-target")
+                                .replace("%player%", tpaRequest.sender.getName()));
                     }
-
-                    timeoutTasks.remove(senderId);
                 }
+                tpaRequest.timeoutTask = null;
             }
         };
 
@@ -133,41 +134,51 @@ public class TpaManager {
                 HomePlugin.getPlugin(HomePlugin.class),
                 20L * TIMEOUT_SECONDS
         );
-        timeoutTasks.put(senderId, timeoutTask);
+        tpaRequest.timeoutTask = timeoutTask;
+        TIMEOUT_TASKS.put(key, timeoutTask);
     }
 
     /**
      * Cancels an active TPA request.
      *
-     * @param senderId The UUID of the sender
+     * @param tpaRequest The TPA request to cancel
      */
-    public static void cancelRequest(UUID senderId) {
-        if (senderId == null) {
+    public static void cancelRequest(TpaRequest tpaRequest) {
+        if (tpaRequest == null || tpaRequest.sender == null || tpaRequest.target == null) {
+            return;
+        }
+        cancelRequest(tpaRequest.sender, tpaRequest.target);
+        if (tpaRequest.timeoutTask != null) {
+            tpaRequest.timeoutTask.cancel();
+            tpaRequest.timeoutTask = null;
+        }
+    }
+
+    /**
+     * Cancels an active TPA request between a sender and a target.
+     *
+     * @param sender The sender player
+     * @param target The target player
+     */
+    public static void cancelRequest(Player sender, Player target) {
+        if (sender == null || target == null) {
             return;
         }
 
         CacheManager cacheManager = CacheManager.getInstance();
-        if (cacheManager != null) {
-            UUID targetId = cacheManager.getTargetWithSender(senderId);
-            if (targetId != null) {
-                cacheManager.removeTpaRequest(senderId, targetId);
-            }
+        if (cacheManager != null && cacheManager.hasTpaRequest(sender, target)) {
+            cacheManager.removeTpaRequest(new TpaRequest(sender, target));
         }
 
-        BukkitRunnable task = timeoutTasks.remove(senderId);
+        String key = getTaskKey(sender, target);
+        BukkitRunnable task = TIMEOUT_TASKS.remove(key);
         if (task != null) {
             task.cancel();
         }
     }
 
-    /**
-     * Gets an active TPA request for a target player.
-     *
-     * @param targetId The UUID of the target player
-     * @return The TpaRequest if found, null otherwise
-     */
-    public static TpaRequest getRequest(UUID targetId) {
-        if (targetId == null) {
+    public static TpaRequest getRequest(Player sender, Player target) {
+        if (sender == null || target == null) {
             return null;
         }
 
@@ -176,29 +187,18 @@ public class TpaManager {
             return null;
         }
 
-        UUID senderId = cacheManager.getSenderForTarget(targetId);
-        if (senderId == null) {
-            return null;
-        }
-
-        Player sender = Bukkit.getPlayer(senderId);
-        Player target = Bukkit.getPlayer(targetId);
-
-        if (sender != null && target != null && sender.isOnline() && target.isOnline()) {
-            return new TpaRequest(sender, target, timeoutTasks.get(senderId));
-        }
-
-        return null;
+        return cacheManager.getTpaRequest(sender, target);
     }
 
     /**
-     * Checks if a player has an active request.
+     * Checks if a player has an active request to a specific target.
      *
-     * @param targetId The UUID of the target player
+     * @param player The sender player
+     * @param target The target player
      * @return true if there's an active request, false otherwise
      */
-    public static boolean hasRequest(UUID targetId) {
-        if (targetId == null) {
+    public static boolean hasRequest(Player player, Player target) {
+        if (player == null || target == null) {
             return false;
         }
 
@@ -207,6 +207,10 @@ public class TpaManager {
             return false;
         }
 
-        return cacheManager.getSenderForTarget(targetId) != null;
+        return cacheManager.hasTpaRequest(player, target);
+    }
+
+    private static String getTaskKey(Player sender, Player target) {
+        return sender.getUniqueId() + ":" + target.getUniqueId();
     }
 }

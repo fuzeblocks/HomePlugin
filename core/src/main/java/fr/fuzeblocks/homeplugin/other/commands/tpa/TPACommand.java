@@ -68,16 +68,13 @@ public class TPACommand implements CommandExecutor {
             return false;
         }
 
-        if (TpaManager.hasRequest(target.getUniqueId())) {
-            TpaRequest existingRequest = TpaManager.getRequest(target.getUniqueId());
-            if (existingRequest != null && existingRequest.sender.equals(player)) {
-                player.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-already-sent")
-                        .replace("%player%", target.getName()));
-                return false;
-            }
+        if (TpaManager.hasRequest(player, target)) {
+            player.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-already-sent")
+                    .replace("%player%", target.getName()));
+            return false;
         }
 
-        TpaRequest request = new TpaRequest(player, target, null);
+        TpaRequest request = new TpaRequest(player, target);
         OnTpaCreatedEvent event = new OnTpaCreatedEvent(request);
         Bukkit.getPluginManager().callEvent(event);
 

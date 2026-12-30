@@ -3,6 +3,7 @@ package fr.fuzeblocks.homeplugin.core.task;
 import fr.fuzeblocks.homeplugin.HomePlugin;
 import fr.fuzeblocks.homeplugin.core.language.LanguageManager;
 import fr.fuzeblocks.homeplugin.core.status.StatusManager;
+import fr.fuzeblocks.homeplugin.core.tpa.TpaRequest;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -66,6 +67,17 @@ public class TeleportationManager {
     }
 
     /**
+     * Teleport player to TPA.
+     *
+     * @param request the TPA request
+     */
+    public static void teleportPlayerToTpa(TpaRequest request) {
+        sendTpaTeleportMessage(request.sender, request.target.getName());
+        startTpaTeleportTask(request.sender, request.target.getLocation());
+    }
+
+
+    /**
      * Starts a home teleport task for the player.
      *
      * @param player   the player
@@ -105,6 +117,21 @@ public class TeleportationManager {
     }
 
     /**
+     * Starts a TPA teleport task for the player.
+     *
+     * @param sender         the sender
+     * @param targetLocation the target location
+     */
+    private static void startTpaTeleportTask(Player sender, Location targetLocation) {
+        TaskManager taskManager = new TaskManager();
+        taskManager.tpaTask(sender, targetLocation);
+        taskManager.startTeleportTask();
+
+        StatusManager.setPlayerStatus(sender, true);
+        TaskSaveUtils.setTaskManagerInstance(sender, taskManager);
+    }
+
+    /**
      * Sends spawn teleport start message to player.
      *
      * @param player the player
@@ -128,5 +155,10 @@ public class TeleportationManager {
     private static void sendWarpTeleportMessage(Player player, String warpName) {
         String message = languageManager.getStringWithColor(LANGUAGE_PREFIX + "Start-of-teleportation-for-warp") + " " + warpName;
         player.sendMessage(message);
+    }
+
+    private static void sendTpaTeleportMessage(Player sender, String targetName) {
+        String message = languageManager.getStringWithColor(LANGUAGE_PREFIX + "Start-of-teleportation-for-tpa").replace("%player%", targetName);
+        sender.sendMessage(message);
     }
 }

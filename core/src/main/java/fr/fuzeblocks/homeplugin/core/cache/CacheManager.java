@@ -13,6 +13,7 @@ import fr.fuzeblocks.homeplugin.core.spawn.RedisSpawnStore;
 import fr.fuzeblocks.homeplugin.core.spawn.SpawnRequestStore;
 import fr.fuzeblocks.homeplugin.core.tpa.LocalTpaRequestStore;
 import fr.fuzeblocks.homeplugin.core.tpa.RedisTpaRequestStore;
+import fr.fuzeblocks.homeplugin.core.tpa.TpaRequest;
 import fr.fuzeblocks.homeplugin.core.tpa.TpaRequestStore;
 import fr.fuzeblocks.homeplugin.core.warps.LocalWarpStore;
 import fr.fuzeblocks.homeplugin.core.warps.RedisWarpStore;
@@ -79,11 +80,21 @@ public class CacheManager {
      *
      * @param sender the sender
      * @param target the target
+     * @return the added TpaRequest, or null if the request was not added
      */
-    public void addTpaRequest(UUID sender, UUID target) {
-        tpaRequestStore.addTpaRequest(sender, target);
+    public TpaRequest addTpaRequest(Player sender, Player target) {
+        return tpaRequestStore.addTpaRequest(sender, target);
     }
 
+    /**
+     * Add tpa request.
+     *
+     * @param request the request
+     * @return true if the request was added, false otherwise
+     */
+    public boolean addTpaRequest(TpaRequest request) {
+        return tpaRequestStore.addTpaRequest(request);
+    }
 
     /**
      * Has tpa request boolean.
@@ -92,8 +103,18 @@ public class CacheManager {
      * @param target the target
      * @return the boolean
      */
-    public boolean hasTpaRequest(UUID sender, UUID target) {
+    public boolean hasTpaRequest(Player sender, Player target) {
         return tpaRequestStore.hasTpaRequest(sender, target);
+    }
+
+    /**
+     * Has tpa request boolean.
+     *
+     * @param request the request
+     * @return the boolean
+     */
+    public boolean hasTpaRequest(TpaRequest request) {
+        return tpaRequestStore.hasTpaRequest(request);
     }
 
     /**
@@ -102,49 +123,50 @@ public class CacheManager {
      * @param sender the sender
      * @param target the target
      */
-    public void removeTpaRequest(UUID sender, UUID target) {
+    public void removeTpaRequest(Player sender, Player target) {
         tpaRequestStore.removeTpaRequest(sender, target);
+    }
+
+    /**
+     * Remove tpa request.
+     *
+     * @param request the request
+     */
+    public void removeTpaRequest(TpaRequest request) {
+        tpaRequestStore.removeTpaRequest(request);
     }
 
     /**
      * Gets target with sender.
      *
      * @param sender the sender
-     * @return the target with sender
+     * @return list of targets associated with the sender
      */
-    public UUID getTargetWithSender(UUID sender) {
-        return tpaRequestStore.getTargetWithSender(sender);
+    public Set<Player> getTargetsWithSender(Player sender) {
+        return tpaRequestStore.getTargetsWithSender(sender);
     }
 
     /**
-     * Has incoming tpa boolean.
+     * Gets senders with target.
      *
      * @param target the target
-     * @return the boolean
+     * @return list of senders associated with the target
      */
-    public boolean hasIncomingTpa(UUID target) {
-        return tpaRequestStore.hasIncomingTpa(target);
+    public Set<Player> getSendersWithTarget(Player target) {
+        return tpaRequestStore.getSendersWithTarget(target);
     }
 
     /**
-     * Gets sender for target.
+     * Gets tpa request.
      *
+     * @param sender the sender
      * @param target the target
-     * @return the sender for target
+     * @return the tpa request
      */
-    public UUID getSenderForTarget(UUID target) {
-        return tpaRequestStore.getSenderForTarget(target);
+    public TpaRequest getTpaRequest(Player sender, Player target) {
+        return tpaRequestStore.getTpaRequest(sender, target);
     }
 
-
-    /**
-     * Gets all tpa senders.
-     *
-     * @return the all tpa senders
-     */
-    public Set<UUID> getAllTpaSenders() {
-        return tpaRequestStore.getAllTpaSenders();
-    }
 
 
     // --- HOMES ---

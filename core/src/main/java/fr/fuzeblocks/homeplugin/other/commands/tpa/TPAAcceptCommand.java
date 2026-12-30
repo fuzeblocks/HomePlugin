@@ -3,6 +3,7 @@ package fr.fuzeblocks.homeplugin.other.commands.tpa;
 import fr.fuzeblocks.homeplugin.HomePlugin;
 import fr.fuzeblocks.homeplugin.core.event.OnTpaAcceptedEvent;
 import fr.fuzeblocks.homeplugin.core.language.LanguageManager;
+import fr.fuzeblocks.homeplugin.core.task.TeleportationManager;
 import fr.fuzeblocks.homeplugin.core.tpa.TpaManager;
 import fr.fuzeblocks.homeplugin.core.tpa.TpaRequest;
 import org.bukkit.Bukkit;
@@ -61,14 +62,9 @@ public class TPAAcceptCommand implements CommandExecutor {
             return false;
         }
 
-        TpaRequest request = TpaManager.getRequest(target.getUniqueId());
+        TpaRequest request = TpaManager.getRequest(senderPlayer, target);
 
         if (request == null) {
-            target.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-no-pending-request"));
-            return false;
-        }
-
-        if (!request.sender.getUniqueId().equals(senderPlayer.getUniqueId())) {
             target.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-no-request-from-player")
                     .replace("%player%", senderPlayer.getName()));
             return false;
@@ -81,7 +77,7 @@ public class TPAAcceptCommand implements CommandExecutor {
             return false;
         }
 
-        TpaManager.cancelRequest(senderPlayer.getUniqueId());
+        TpaManager.cancelRequest(request);
 
         Location targetLocation = target.getLocation();
 
@@ -96,7 +92,8 @@ public class TPAAcceptCommand implements CommandExecutor {
             return false;
         }
 
-        senderPlayer.teleport(targetLocation);
+        TeleportationManager.teleportPlayerToTpa(senderPlayer, targetLocation);
+
 
         senderPlayer.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-accepted-by-target")
                 .replace("%player%", target.getName()));

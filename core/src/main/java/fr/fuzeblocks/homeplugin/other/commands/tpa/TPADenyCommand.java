@@ -60,14 +60,9 @@ public class TPADenyCommand implements CommandExecutor {
             return false;
         }
 
-        TpaRequest request = TpaManager.getRequest(target.getUniqueId());
+        TpaRequest request = TpaManager.getRequest(senderPlayer, target);
 
         if (request == null) {
-            target.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-no-pending-request"));
-            return false;
-        }
-
-        if (!request.sender.getUniqueId().equals(senderPlayer.getUniqueId())) {
             target.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-no-request-from-player")
                     .replace("%player%", senderPlayer.getName()));
             return false;
@@ -80,7 +75,7 @@ public class TPADenyCommand implements CommandExecutor {
             return false;
         }
 
-        TpaManager.cancelRequest(target.getUniqueId());
+        TpaManager.cancelRequest(request);
 
         senderPlayer.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-denied-by-target")
                 .replace("%player%", target.getName()));

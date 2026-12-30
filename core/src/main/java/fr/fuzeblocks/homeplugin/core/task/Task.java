@@ -15,5 +15,9 @@ public enum Task {
     /**
      * Warp task.
      */
-    WARP
+    WARP,
+    /**
+     * Tpa task.
+     */
+    TPA
 }

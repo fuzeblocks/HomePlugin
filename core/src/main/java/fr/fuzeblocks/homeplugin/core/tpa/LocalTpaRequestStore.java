@@ -1,54 +1,101 @@
 package fr.fuzeblocks.homeplugin.core.tpa;
 
-import java.util.HashMap;
-import java.util.Map;
+import org.bukkit.entity.Player;
+
 import java.util.Set;
-import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 /**
  * The type Local tpa request store.
  */
 public class LocalTpaRequestStore implements TpaRequestStore {
-    private final Map<UUID, UUID> tpaRequests = new HashMap<>(); // sender -> target
+    private final Set<TpaRequest> tpaRequests = ConcurrentHashMap.newKeySet();
 
     @Override
-    public void addTpaRequest(UUID sender, UUID target) {
-        tpaRequests.put(sender, target);
-    }
-
-    @Override
-    public boolean hasTpaRequest(UUID sender, UUID target) {
-        return target.equals(tpaRequests.get(sender));
-    }
-
-    @Override
-    public void removeTpaRequest(UUID sender, UUID target) {
-        if (target.equals(tpaRequests.get(sender))) {
-            tpaRequests.remove(sender);
+    public TpaRequest addTpaRequest(Player sender, Player target) {
+        if (sender == null || target == null || !sender.isOnline() || !target.isOnline()) {
+            return null;
         }
+        TpaRequest request = new TpaRequest(sender, target);
+        return addTpaRequest(request) ? request : null;
     }
 
     @Override
-    public UUID getTargetWithSender(UUID sender) {
-        return tpaRequests.get(sender);
+    public boolean addTpaRequest(TpaRequest request) {
+        if (request == null || request.sender == null || request.target == null) {
+            return false;
+        }
+        return tpaRequests.add(request);
     }
 
     @Override
-    public boolean hasIncomingTpa(UUID target) {
-        return tpaRequests.containsValue(target);
+    public boolean hasTpaRequest(Player sender, Player target) {
+        if (sender == null || target == null) {
+            return false;
+        }
+        return tpaRequests.contains(new TpaRequest(sender, target));
     }
 
     @Override
-    public UUID getSenderForTarget(UUID target) {
-        return tpaRequests.entrySet().stream()
-                .filter(entry -> entry.getValue().equals(target))
-                .map(Map.Entry::getKey)
-                .findFirst()
-                .orElse(null);
+    public boolean hasTpaRequest(TpaRequest request) {
+        if (request == null) {
+            return false;
+        }
+        return tpaRequests.contains(request);
     }
 
+    @Override
+    public void removeTpaRequest(Player sender, Player target) {
+        if (sender == null || target == null) {
+            return;
+        }
+        tpaRequests.remove(new TpaRequest(sender, target));
+    }
 
-    public Set<UUID> getAllTpaSenders() {
-        return tpaRequests.keySet();
+    @Override
+    public void removeTpaRequest(TpaRequest request) {
+        if (request == null) {
+            return;
+        }
+        tpaRequests.remove(request);
+    }
+
+    @Override
+    public TpaRequest getTpaRequest(Player sender, Player target) {
+        if (sender == null || target == null) {
+            return null;
+        }
+        for (TpaRequest request : tpaRequests) {
+            if (request.sender.getUniqueId().equals(sender.getUniqueId())
+                    && request.target.getUniqueId().equals(target.getUniqueId())) {
+                return request;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Set<Player> getTargetsWithSender(Player sender) {
+        if (sender == null) {
+            return Set.of();
+        }
+        return tpaRequests.stream()
+                .filter(request -> request.sender.getUniqueId().equals(sender.getUniqueId()))
+                .map(request -> request.target)
+                .filter(Player::isOnline)
+                .collect(Collectors.toSet());
+    }
+
+    @Override
+    public Set<Player> getSendersWithTarget(Player target) {
+        if (target == null) {
+            return Set.of();
+        }
+        return tpaRequests.stream()
+                .filter(request -> request.target.getUniqueId().equals(target.getUniqueId()))
+                .map(request -> request.sender)
+                .filter(Player::isOnline)
+                .collect(Collectors.toSet());
     }
 }
