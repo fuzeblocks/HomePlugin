@@ -92,7 +92,7 @@ public class TPAAcceptCommand implements CommandExecutor {
             return false;
         }
 
-        TeleportationManager.teleportPlayerToTpa(senderPlayer, targetLocation);
+        TeleportationManager.teleportPlayerToTpa(request);
 
 
         senderPlayer.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-accepted-by-target")
