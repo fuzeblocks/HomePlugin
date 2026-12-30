@@ -10,7 +10,7 @@
 
     <parent>
         <groupId>fr.fuzeblocks</groupId>
-        <artifactId>HomePlugin</artifactId>
+        <artifactId>homeplugin</artifactId>
         <version>${revision}</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
