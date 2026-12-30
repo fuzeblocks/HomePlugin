@@ -147,7 +147,7 @@ HomePlugin includes built-in translations for international communities.
 
 | 🇬🇧 English | 🇫🇷 French | 🇪🇸 Spanish | 🇷🇺 Russian |
 |:---:|:---:|:---:|:---:|
-| 🇺🇦 Ukrainian | 🇩🇪 German | 🇹🇷 Turkish | |
+| 🇺🇦 Ukrainian | 🇩🇪 German | 🇹🇷 Turkish | 🇧🇷 Portuguese |
 
 </div>
 
