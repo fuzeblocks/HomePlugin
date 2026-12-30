@@ -3,21 +3,21 @@
   <groupId>fr.fuzeblocks.homeplugin</groupId>
   <artifactId>modern-26.1.x</artifactId>
   <versioning>
-    <lastUpdated>20261230125840</lastUpdated>
+    <lastUpdated>20261230131127</lastUpdated>
     <snapshot>
-      <timestamp>20261230.125840</timestamp>
+      <timestamp>20261230.131127</timestamp>
       <buildNumber>1</buildNumber>
     </snapshot>
     <snapshotVersions>
       <snapshotVersion>
         <extension>pom</extension>
-        <value>0.9.1-20261230.125840-1</value>
-        <updated>20261230125840</updated>
+        <value>0.9.1-20261230.131127-1</value>
+        <updated>20261230131127</updated>
       </snapshotVersion>
       <snapshotVersion>
         <extension>jar</extension>
-        <value>0.9.1-20261230.125840-1</value>
-        <updated>20261230125840</updated>
+        <value>0.9.1-20261230.131127-1</value>
+        <updated>20261230131127</updated>
       </snapshotVersion>
     </snapshotVersions>
   </versioning>
