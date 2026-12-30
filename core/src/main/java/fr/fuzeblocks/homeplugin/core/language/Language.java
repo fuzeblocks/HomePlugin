@@ -14,6 +14,10 @@ public enum Language {
      */
     ENGLISH,
     /**
+     * Brasilian Portuguese language.
+     */
+    PORTUGUESE,
+    /**
      * Spanish language.
      */
     SPANISH,
