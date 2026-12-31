@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>fr.fuzeblocks</groupId>
+  <artifactId>homeplugin</artifactId>
+  <versioning>
+    <versions>
+      <version>0.9.1-SNAPSHOT</version>
+    </versions>
+    <lastUpdated>20261231122328</lastUpdated>
+  </versioning>
+</metadata>
