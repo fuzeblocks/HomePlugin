@@ -9,6 +9,7 @@ import java.util.Objects;
  * The type Tpa request.
  */
 public class TpaRequest {
+    public enum RequestType {TPA, TPAHERE}
     /**
      * The Sender.
      */
@@ -17,24 +18,17 @@ public class TpaRequest {
      * The Target.
      */
     public final Player target;
+
+    /**
+     * The Type.
+     */
+    public final RequestType type;
+
+
     /**
      * The Timeout task.
      */
     public BukkitRunnable timeoutTask;
-
-    /**
-     * Instantiates a new Tpa request.
-     *
-     * @param sender      the sender
-     * @param target      the target
-     * @param timeoutTask the timeout task
-     */
-    @Deprecated
-    public TpaRequest(Player sender, Player target, BukkitRunnable timeoutTask) {
-        this.sender = sender;
-        this.target = target;
-        this.timeoutTask = timeoutTask;
-    }
 
     /**
      * Instantiates a new Tpa request.
@@ -45,6 +39,13 @@ public class TpaRequest {
     public TpaRequest(Player sender, Player target) {
         this.sender = sender;
         this.target = target;
+        this.type = RequestType.TPA;
+    }
+
+    public TpaRequest(Player sender, Player target, RequestType type) {
+        this.sender = sender;
+        this.target = target;
+        this.type = type;
     }
 
     @Override
@@ -60,14 +61,15 @@ public class TpaRequest {
             return false;
         }
         return sender.getUniqueId().equals(that.sender.getUniqueId())
-                && target.getUniqueId().equals(that.target.getUniqueId());
+                && target.getUniqueId().equals(that.target.getUniqueId()) && type == that.type;
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
                 sender != null ? sender.getUniqueId() : null,
-                target != null ? target.getUniqueId() : null
+                target != null ? target.getUniqueId() : null,
+                type
         );
     }
 }

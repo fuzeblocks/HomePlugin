@@ -35,9 +35,10 @@ public class TpaManager {
      *
      * @param sender The player sending the request
      * @param target The player receiving the request
+     * @param type   The type of the TPA request
      * @return true if request was sent successfully, false otherwise
      */
-    public static boolean sendTpaRequest(Player sender, Player target) {
+    public static boolean sendTpaRequest(Player sender, Player target, TpaRequest.RequestType type) {
         if (sender == null || target == null || !sender.isOnline() || !target.isOnline()) {
             return false;
         }
@@ -49,21 +50,32 @@ public class TpaManager {
 
         LanguageManager languageManager = HomePlugin.getLanguageManager();
 
+        if (type == null) {
+            return false;
+        }
+
+        TpaRequest tpaRequest = new TpaRequest(sender, target, type);
+
         if (cacheManager.hasTpaRequest(sender, target)) {
             sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-already-sent")
                     .replace("%player%", target.getName()));
             return false;
         }
-
-        TpaRequest tpaRequest = new TpaRequest(sender, target);
         if (!cacheManager.addTpaRequest(tpaRequest)) {
             return false;
         }
 
-        sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-request-sent")
-                .replace("%player%", target.getName()));
+        if (type == TpaRequest.RequestType.TPAHERE) {
 
-        sendRequestNotification(sender, target, languageManager);
+            sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpahere-request-sent")
+                    .replace("%player%", target.getName()));
+
+        } else if (type == TpaRequest.RequestType.TPA) {
+
+            sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-request-sent")
+                    .replace("%player%", target.getName()));
+        }
+        sendRequestNotification(sender, target, type ,languageManager);
         startTimeoutTask(tpaRequest, cacheManager, languageManager);
 
         return true;
@@ -74,29 +86,55 @@ public class TpaManager {
      *
      * @param sender          The sender of the request
      * @param target          The receiver of the request
+     * @param type            The type of the TPA request
      * @param languageManager The language manager instance
      */
-    private static void sendRequestNotification(Player sender, Player target, LanguageManager languageManager) {
-        String receivedBase = languageManager.getStringWithColor(TPA + "Tpa-request-received")
-                .replace("%player%", sender.getName());
-        target.sendMessage(receivedBase);
+    private static void sendRequestNotification(Player sender, Player target, TpaRequest.RequestType type, LanguageManager languageManager) {
 
-        Component prompt = Component.text("  ", NamedTextColor.DARK_GRAY);
+        if (type == TpaRequest.RequestType.TPA) {
+            String receivedBase = languageManager.getStringWithColor(TPA + "Tpa-request-received")
+                    .replace("%player%", sender.getName());
+            target.sendMessage(receivedBase);
 
-        Component accept = Component.text("[ᴀᴄᴄᴇᴘᴛ]", NamedTextColor.GREEN, TextDecoration.BOLD)
-                .clickEvent(ClickEvent.runCommand("/tpaccept " + sender.getName()))
-                .hoverEvent(HoverEvent.showText(Component.text("Click to accept teleport request", NamedTextColor.GRAY)));
+            Component prompt = Component.text("  ", NamedTextColor.DARK_GRAY);
 
-        Component separator = Component.text("  ", NamedTextColor.DARK_GRAY);
+            Component accept = Component.text("[ᴀᴄᴄᴇᴘᴛ]", NamedTextColor.GREEN, TextDecoration.BOLD)
+                    .clickEvent(ClickEvent.runCommand("/tpaccept " + sender.getName()))
+                    .hoverEvent(HoverEvent.showText(Component.text("Click to accept teleport request", NamedTextColor.GRAY)));
 
-        Component deny = Component.text("[ᴅᴇɴʏ]", NamedTextColor.RED, TextDecoration.BOLD)
-                .clickEvent(ClickEvent.runCommand("/tpdeny " + sender.getName()))
-                .hoverEvent(HoverEvent.showText(Component.text("Click to deny teleport request", NamedTextColor.GRAY)));
+            Component separator = Component.text("  ", NamedTextColor.DARK_GRAY);
 
-        HomePlugin.getAdventure().player(target).sendMessage(
-                prompt.append(accept).append(separator).append(deny)
-        );
+            Component deny = Component.text("[ᴅᴇɴʏ]", NamedTextColor.RED, TextDecoration.BOLD)
+                    .clickEvent(ClickEvent.runCommand("/tpdeny " + sender.getName()))
+                    .hoverEvent(HoverEvent.showText(Component.text("Click to deny teleport request", NamedTextColor.GRAY)));
+
+            HomePlugin.getAdventure().player(target).sendMessage(
+                    prompt.append(accept).append(separator).append(deny)
+            );
+        } else if (type == TpaRequest.RequestType.TPAHERE) {
+            String receivedBase = languageManager.getStringWithColor(TPA + "Tpahere-request-received")
+                    .replace("%player%", sender.getName());
+            target.sendMessage(receivedBase);
+
+            Component prompt = Component.text("  ", NamedTextColor.DARK_GRAY);
+
+            Component accept = Component.text("[ᴀᴄᴄᴇᴘᴛ]", NamedTextColor.GREEN, TextDecoration.BOLD)
+                    .clickEvent(ClickEvent.runCommand("/tpaccept " + sender.getName()))
+                    .hoverEvent(HoverEvent.showText(Component.text("Click to accept teleport request", NamedTextColor.GRAY)));
+
+            Component separator = Component.text("  ", NamedTextColor.DARK_GRAY);
+
+            Component deny = Component.text("[ᴅᴇɴʏ]", NamedTextColor.RED, TextDecoration.BOLD)
+                    .clickEvent(ClickEvent.runCommand("/tpdeny " + sender.getName()))
+                    .hoverEvent(HoverEvent.showText(Component.text("Click to deny teleport request", NamedTextColor.GRAY)));
+
+            HomePlugin.getAdventure().player(target).sendMessage(
+                    prompt.append(accept).append(separator).append(deny)
+            );
+
+        }
     }
+
 
     /**
      * Starts the timeout task for a TPA request.
