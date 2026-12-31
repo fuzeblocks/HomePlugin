@@ -3,16 +3,16 @@
   <groupId>fr.fuzeblocks</groupId>
   <artifactId>homeplugin</artifactId>
   <versioning>
-    <lastUpdated>20261231122328</lastUpdated>
+    <lastUpdated>20261231134238</lastUpdated>
     <snapshot>
-      <timestamp>20261231.122328</timestamp>
+      <timestamp>20261231.134238</timestamp>
       <buildNumber>1</buildNumber>
     </snapshot>
     <snapshotVersions>
       <snapshotVersion>
         <extension>pom</extension>
-        <value>0.9.1-20261231.122328-1</value>
-        <updated>20261231122328</updated>
+        <value>0.9.1-20261231.134238-1</value>
+        <updated>20261231134238</updated>
       </snapshotVersion>
     </snapshotVersions>
   </versioning>
