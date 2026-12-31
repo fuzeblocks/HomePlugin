@@ -14,6 +14,8 @@ public class TPACancelCommand implements CommandExecutor {
     private static final String TPA = "TpaCommand.";
     private static final String LANG = "Language.";
 
+
+    // /tpacancel <player>
     @Override
     public boolean onCommand(@NonNull CommandSender sender, @NonNull Command command, @NonNull String label, @NonNull String[] args) {
         final LanguageManager languageManager = HomePlugin.getLanguageManager();

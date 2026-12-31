@@ -11,6 +11,8 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -177,6 +179,13 @@ public class TpaManager {
         }
     }
 
+    /**
+     * Retrieves the TPA request between a sender and a target.
+     *
+     * @param sender
+     * @param target
+     * @return
+     */
     public static TpaRequest getRequest(Player sender, Player target) {
         if (sender == null || target == null) {
             return null;
@@ -188,6 +197,35 @@ public class TpaManager {
         }
 
         return cacheManager.getTpaRequest(sender, target);
+    }
+
+    /**
+     * Retrieves a list of player names to whom the sender has sent TPA requests.
+     *
+     * @param sender The player who sent the requests
+     * @return A list of player names who have received TPA requests from the sender
+     */
+    public static List<String> getSentTpaRequests(Player sender) {
+        if (sender == null) {
+            return List.of();
+        }
+
+        CacheManager cacheManager = CacheManager.getInstance();
+        if (cacheManager == null) {
+            return List.of();
+        }
+
+        List<String> sentRequests = new ArrayList<>();
+
+        for (Player target : cacheManager.getTargetsWithSender(sender)) {
+            if (target != null && target.isOnline()) {
+                TpaRequest request = cacheManager.getTpaRequest(sender, target);
+                if (request != null) {
+                    sentRequests.add(target.getName());
+                }
+            }
+        }
+        return sentRequests;
     }
 
     /**

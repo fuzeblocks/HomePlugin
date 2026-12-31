@@ -38,6 +38,7 @@ import fr.fuzeblocks.homeplugin.other.commands.spawn.DeleteSpawnCommand;
 import fr.fuzeblocks.homeplugin.other.commands.spawn.SetSpawnCommand;
 import fr.fuzeblocks.homeplugin.other.commands.spawn.SpawnCommand;
 import fr.fuzeblocks.homeplugin.other.commands.tpa.TPAAcceptCommand;
+import fr.fuzeblocks.homeplugin.other.commands.tpa.TPACancelCommand;
 import fr.fuzeblocks.homeplugin.other.commands.tpa.TPACommand;
 import fr.fuzeblocks.homeplugin.other.commands.tpa.TPADenyCommand;
 import fr.fuzeblocks.homeplugin.other.commands.warp.WarpCommand;
@@ -557,6 +558,7 @@ public final class HomePlugin extends JavaPlugin {
             bind("tpa", new TPACommand(), new TpaCompleter());
             bind("tpaccept", new TPAAcceptCommand(), new TpAcceptCompleter());
             bind("tpdeny", new TPADenyCommand(), new TpDenyCompleter());
+            bind("tpacancel", new TPACancelCommand(), new TpCancelCompleter());
         }
         if (getConfig().getBoolean(CFG_RTP_ENABLED, false)) {
             bind("rtp", new RTPCommand(), null);
