@@ -43,5 +43,6 @@ jobs:
             profiles/modern-26.1.x/target/modern-*.jar
             profiles/modern-26.2/target/modern-*.jar
             profiles/modern-26.3/target/modern-*.jar
+            profiles/modern-26.4/target/modern-*.jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
