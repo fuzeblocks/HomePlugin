@@ -173,6 +173,7 @@ HomePlugin includes built-in translations for international communities.
 | `/tpa` | Request to teleport to another player |
 | `/tpaccept` | Accept a teleport request |
 | `/tpdeny` | Deny a teleport request |
+| `/tpacancel` | Cancel a teleportation request |
 | `/rtp` | Teleport to a random location |
 | `/back` | Return to your previous location |
 | `/warp` | Teleport to a server warp |
