@@ -19,6 +19,7 @@
        <module>profiles/modern-26.1.x</module>
        <module>profiles/modern-26.2</module>
        <module>profiles/modern-26.3</module>
+       <module>profiles/modern-26.4</module>
    </modules>
 
    <properties>

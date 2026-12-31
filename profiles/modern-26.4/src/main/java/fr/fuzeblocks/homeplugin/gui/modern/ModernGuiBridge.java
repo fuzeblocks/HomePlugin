@@ -46,7 +46,7 @@ public final class ModernGuiBridge implements GuiBridge {
 
     @Override
     public List<String> supportedVersions() {
-        return List.of("26.3");
+        return List.of("26.4");
     }
 
     @Override
