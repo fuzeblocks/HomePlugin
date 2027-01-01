@@ -8,6 +8,7 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -78,7 +79,43 @@ public class TpaManager {
         sendRequestNotification(sender, target, type ,languageManager);
         startTimeoutTask(tpaRequest, cacheManager, languageManager);
 
+        if (TpaAutoManager.shouldAutoAccept(target, type)) {
+            handleAutoAccept(sender, target, tpaRequest, languageManager);
+        }
+
         return true;
+    }
+
+    /**
+     * Handles automatic acceptance of a TPA request.
+     *
+     * @param sender          The sender of the request
+     * @param target          The receiver of the request
+     * @param tpaRequest      The TPA request
+     * @param languageManager The language manager instance
+     */
+    private static void handleAutoAccept(Player sender, Player target, TpaRequest tpaRequest, LanguageManager languageManager) {
+        TpaManager.cancelRequest(tpaRequest);
+
+        Location targetLocation = target.getLocation();
+        if (targetLocation.getWorld() == null) {
+            target.sendMessage(languageManager.getStringWithColor("Language.Invalid-world"));
+            return;
+        }
+
+        if (!sender.isOnline()) {
+            target.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-player-offline")
+                    .replace("%player%", sender.getName()));
+            return;
+        }
+
+        fr.fuzeblocks.homeplugin.core.task.TeleportationManager.teleportPlayerToTpa(tpaRequest);
+
+        sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-accepted-by-target")
+                .replace("%player%", target.getName()));
+
+        target.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-accepted")
+                .replace("%player%", sender.getName()));
     }
 
     /**

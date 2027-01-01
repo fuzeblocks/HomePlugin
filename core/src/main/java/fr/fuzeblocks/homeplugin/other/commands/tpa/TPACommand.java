@@ -88,7 +88,7 @@ public class TPACommand implements CommandExecutor {
             return false;
         }
 
-        boolean success = TpaManager.sendTpaRequest(player, target);
+        boolean success = TpaManager.sendTpaRequest(player, target, TpaRequest.RequestType.TPA);
 
         if (!success) {
             player.sendMessage(languageManager.getStringWithColor(TPA + "Tpa-send-failed"));

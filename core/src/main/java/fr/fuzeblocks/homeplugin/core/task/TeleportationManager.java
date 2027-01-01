@@ -72,8 +72,13 @@ public class TeleportationManager {
      * @param request the TPA request
      */
     public static void teleportPlayerToTpa(TpaRequest request) {
-        sendTpaTeleportMessage(request.sender, request.target.getName());
-        startTpaTeleportTask(request.sender, request.target.getLocation());
+        if (request.type == TpaRequest.RequestType.TPAHERE) {
+            sendTpaTeleportMessage(request.target, request.sender.getName());
+            startTpaTeleportTask(request.target, request.sender.getLocation());
+        } else {
+            sendTpaTeleportMessage(request.sender, request.target.getName());
+            startTpaTeleportTask(request.sender, request.target.getLocation());
+        }
     }
 
 

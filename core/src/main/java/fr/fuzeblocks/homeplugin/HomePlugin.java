@@ -348,6 +348,7 @@ public final class HomePlugin extends JavaPlugin {
         homeRegistration();
         spawnRegistration();
         warpRegistration();
+        tpaAutoRegistration();
         loadCache();
 
         if (!loadGuiBridge()) {
@@ -515,6 +516,10 @@ public final class HomePlugin extends JavaPlugin {
         warpYMLManager = new WarpYMLManager(warp);
         warpManager = WarpManager.getInstance();
     }
+
+    private void tpaAutoRegistration() {
+        // No registration needed for static manager for now.
+    }
     private void loadCache() {
         getLogger().info("Loading cache...");
         cacheManager = CacheManager.getInstance();
@@ -573,6 +578,7 @@ public final class HomePlugin extends JavaPlugin {
         bind("homeadmin", new HomeAdminCommand(), new HomeAdminCompleter());
         bind("plugins", new fr.fuzeblocks.homeplugin.other.commands.PluginCommand(), null);
         bind("lang", new LangCommand(this), new LangTabCompleter(this));
+        bind("tpauto", new TpAutoCommand(), null);
         }
 
 

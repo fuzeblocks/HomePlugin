@@ -62,7 +62,7 @@ public class TPAHereCommand implements CommandExecutor {
             return false;
         }
 
-        boolean success = TpaManager.sendTpaRequest(sender, target);
+        boolean success = TpaManager.sendTpaRequest(sender, target, TpaRequest.RequestType.TPAHERE);
 
         if (!success) {
             sender.sendMessage(languageManager.getStringWithColor(TPA + "Tpahere-send-failed"));
